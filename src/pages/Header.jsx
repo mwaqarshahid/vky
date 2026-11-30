@@ -2,26 +2,27 @@ import React, { useEffect, useRef, useState } from "react";
 import avatar from "../assets/images/waqar-avatar.jpg";
 import navItems from "../data/navItems.json";
 import { LINKS, PERSONAL } from "../shared/contants";
+import {
+  SCROLL_REQUEST_EVENT,
+  getStickyOffset,
+  scrollToSection,
+} from "../shared/scroll";
+
+// Matches $breakpoints lg in src/assets/styles/utils/_variables.scss
+const DESKTOP_NAV_MIN = 940;
 
 const Header = ({ openTheme, setOpenTheme }) => {
-  // To control nav item so that it appears as selected (use path to match section ids)
   const [navItem, setNavItem] = useState("home");
-  // To control toggle nav button which appears for tablets and mobile devices
   const [toggleNavBtn, setToggleNavBtn] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const isSmoothScrollingRef = useRef(false);
   const smoothScrollTimerRef = useRef(null);
 
   useEffect(() => {
     const sectionItems = navItems.filter((item) => item.path !== "home");
 
-    const getHeaderHeight = () => {
-      const header = document.querySelector(".header");
-      return header ? header.offsetHeight : 80;
-    };
-
     const resolveActiveSection = () => {
-      const headerHeight = getHeaderHeight();
-      const activationLine = headerHeight + window.innerHeight * 0.2;
+      const activationLine = getStickyOffset();
 
       if (
         window.innerHeight + window.scrollY >=
@@ -34,7 +35,10 @@ const Header = ({ openTheme, setOpenTheme }) => {
       for (const item of sectionItems) {
         const section = document.getElementById(item.path);
         if (!section) continue;
-        if (section.getBoundingClientRect().top <= activationLine) {
+        // Scroll offsets land on whole pixels, so the section can sit
+        // a fraction below the header line. Treat that as arrived.
+        const sectionTop = Math.floor(section.getBoundingClientRect().top);
+        if (sectionTop <= Math.ceil(activationLine)) {
           active = item.path;
         }
       }
@@ -42,6 +46,10 @@ const Header = ({ openTheme, setOpenTheme }) => {
     };
 
     const applyActiveSection = () => {
+      const nextScrolled = window.scrollY > 8;
+      setScrolled((current) =>
+        current === nextScrolled ? current : nextScrolled
+      );
       if (isSmoothScrollingRef.current) return;
       const active = resolveActiveSection();
       setNavItem((current) => (current === active ? current : active));
@@ -61,63 +69,74 @@ const Header = ({ openTheme, setOpenTheme }) => {
       applyActiveSection();
     };
 
-    const onScrollDuringSmoothScroll = () => {
+    const onScroll = () => {
+      scheduleActiveUpdate();
       if (!isSmoothScrollingRef.current) return;
       window.clearTimeout(smoothScrollTimerRef.current);
       smoothScrollTimerRef.current = window.setTimeout(endSmoothScroll, 120);
     };
 
+    const onResize = () => {
+      if (window.innerWidth >= DESKTOP_NAV_MIN) setToggleNavBtn(false);
+      applyActiveSection();
+    };
+
+    const onScrollRequest = (event) => {
+      isSmoothScrollingRef.current = true;
+      window.clearTimeout(smoothScrollTimerRef.current);
+      if (typeof event.detail === "string") setNavItem(event.detail);
+    };
+
     applyActiveSection();
-    window.addEventListener("scroll", scheduleActiveUpdate, { passive: true });
-    window.addEventListener("scroll", onScrollDuringSmoothScroll, {
-      passive: true,
-    });
-    window.addEventListener("resize", applyActiveSection);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize);
     window.addEventListener("scrollend", endSmoothScroll);
+    window.addEventListener(SCROLL_REQUEST_EVENT, onScrollRequest);
 
     return () => {
       if (frameId !== null) window.cancelAnimationFrame(frameId);
       window.clearTimeout(smoothScrollTimerRef.current);
-      window.removeEventListener("scroll", scheduleActiveUpdate);
-      window.removeEventListener("scroll", onScrollDuringSmoothScroll);
-      window.removeEventListener("resize", applyActiveSection);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
       window.removeEventListener("scrollend", endSmoothScroll);
+      window.removeEventListener(SCROLL_REQUEST_EVENT, onScrollRequest);
     };
   }, []);
 
-  // To scroll to specific section (account for fixed header so content isn't cut off)
-  const scrollToSection = (sectionName) => {
-    isSmoothScrollingRef.current = true;
-    window.clearTimeout(smoothScrollTimerRef.current);
+  useEffect(() => {
+    document.body.classList.toggle("no-scroll", toggleNavBtn);
+    if (!toggleNavBtn) return undefined;
 
-    if (sectionName === "home") {
-      // Slight negative offset so the top is fully visible. Matches hero__title margin-top: 0.33em
-      // (0.33em in px from the hero title’s computed font-size); fallback if hero not in DOM.
-      const heroTitle = document.querySelector(".hero__title");
-      const emPx = heroTitle
-        ? parseFloat(getComputedStyle(heroTitle).fontSize) * 0.33
-        : 20;
-      window.scrollTo({ top: -emPx, behavior: "smooth" });
-      return;
-    }
-    const id = `#${sectionName}`;
-    const section = document.querySelector(id);
-    if (!section) return;
-    const header = document.querySelector(".header");
-    const headerHeight = header ? header.offsetHeight : 80;
-    const sectionTop =
-      section.getBoundingClientRect().top + window.scrollY;
-    const top = sectionTop - headerHeight;
-    window.scrollTo({
-      top: Math.max(0, top),
-      behavior: "smooth",
-    });
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setToggleNavBtn(false);
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.classList.remove("no-scroll");
+    };
+  }, [toggleNavBtn]);
+
+  const jumpTo = (sectionName) => {
+    setToggleNavBtn(false);
+    scrollToSection(sectionName);
   };
 
   return (
     <>
-      <header className="header" id="home">
-        <div className="header__inner container">
+      <button
+        type="button"
+        className={`nav__scrim${toggleNavBtn ? " is-visible" : ""}`}
+        tabIndex={-1}
+        aria-hidden="true"
+        onClick={() => setToggleNavBtn(false)}
+      />
+      <header
+        className={`header${scrolled ? " header--scrolled" : ""}`}
+        id="home"
+      >
+        <div className="header__inner">
           <a className="header__brand" href={LINKS.HOME} rel="home">
             <img
               className="header__avatar"
@@ -144,53 +163,27 @@ const Header = ({ openTheme, setOpenTheme }) => {
           <div className="header__nav">
             <nav
               className={`nav ${toggleNavBtn ? "nav--open" : ""}`}
-              tabIndex="-1"
+              aria-label="Primary"
             >
-              <button
-                type="button"
-                className="iconbtn nav__togglebtn"
-                aria-expanded={toggleNavBtn}
-                aria-controls="nav-menu"
-                aria-label="toggle menu"
-                onClick={() => setToggleNavBtn(!toggleNavBtn)}
-              >
-                <span className="menuicon">
-                  <span className="menuicon__bar"></span>
-                  <span className="menuicon__bar"></span>
-                  <span className="menuicon__bar"></span>
-                  <span className="menuicon__bar"></span>
-                </span>
-              </button>
               <div className="nav__content">
-                <ul
-                  className={`nav__menu ${
-                    toggleNavBtn ? "nav__menu--visible" : ""
-                  }`}
-                  style={{
-                    backgroundColor: toggleNavBtn && "black",
-                  }}
-                  id="nav-menu"
-                >
+                <ul className="nav__menu" id="nav-menu">
                   {navItems.map((item) => {
                     return (
                       <li
                         className={`nav__item ${
                           item.path === navItem ? "nav__item--active" : ""
                         }`}
-                        style={{ cursor: "pointer" }}
                         key={item.name}
                       >
                         <a
                           className="nav__link"
                           href={`#${item.path}`}
                           aria-current={
-                            item.path === navItem ? "true" : undefined
+                            item.path === navItem ? "page" : undefined
                           }
                           onClick={(event) => {
                             event.preventDefault();
-                            setNavItem(item.path);
-                            setToggleNavBtn(false);
-                            scrollToSection(item.path);
+                            jumpTo(item.path);
                           }}
                         >
                           <span className="nav__num" aria-hidden="true">
@@ -203,13 +196,37 @@ const Header = ({ openTheme, setOpenTheme }) => {
                   })}
                 </ul>
               </div>
+              <button
+                type="button"
+                className="iconbtn nav__togglebtn"
+                aria-expanded={toggleNavBtn}
+                aria-controls="nav-menu"
+                aria-label={toggleNavBtn ? "Close menu" : "Open menu"}
+                onClick={() => {
+                  setToggleNavBtn((open) => {
+                    const next = !open;
+                    if (next) setOpenTheme(false);
+                    return next;
+                  });
+                }}
+              >
+                <span className="menuicon">
+                  <span className="menuicon__bar"></span>
+                  <span className="menuicon__bar"></span>
+                  <span className="menuicon__bar"></span>
+                  <span className="menuicon__bar"></span>
+                </span>
+              </button>
             </nav>
             <button
               type="button"
               className="iconbtn header__themebtn"
               aria-expanded={openTheme}
               aria-controls="theme-menu"
-              onClick={() => setOpenTheme(!openTheme)}
+              onClick={() => {
+                setToggleNavBtn(false);
+                setOpenTheme(!openTheme);
+              }}
             >
               <span className="sr-only">toggle theme panel</span>
               <svg

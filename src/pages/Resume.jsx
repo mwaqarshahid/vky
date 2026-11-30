@@ -14,6 +14,7 @@ const Resume = () => {
               title="Resume preview"
               src={`${LINKS.RESUME_PDF}#view=FitH&toolbar=0&navpanes=0`}
               className="resume-section__pdf"
+              loading="lazy"
             />
           </div>
         </div>

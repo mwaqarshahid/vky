@@ -16,7 +16,7 @@ describe("Waqar's portfolio website", () => {
   });
   it("should display resume download button", () => {
     render(<Resume />);
-    const button = screen.getByRole("button", { name: /Download Resume/i });
-    expect(button).toBeInTheDocument();
+    const link = screen.getByRole("link", { name: /Download Resume/i });
+    expect(link).toBeInTheDocument();
   });
 });

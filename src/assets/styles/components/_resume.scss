@@ -1,54 +1,34 @@
-// Resume section: portrait-style document preview + centered download CTA
-
-.page--resume {
-    .page__header {
-        text-align: center;
-    }
-}
-
 .resume-section {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2rem;
-    padding-bottom: 2rem;
-    max-width: 28rem;
-    margin-left: auto;
-    margin-right: auto;
-
-    @include mq(md) {
-        gap: 2.5rem;
-        padding-bottom: 3rem;
-    }
+    gap: 1.5rem;
+    max-width: 24rem;
+    margin-inline: auto;
+    padding-bottom: 1rem;
+    text-align: center;
 }
 
-// Portrait dimensions (passport-document style, ~3:4 aspect ratio)
 .resume-section__preview-wrap {
     width: 100%;
-    display: flex;
-    justify-content: center;
 }
 
 .resume-section__preview {
     width: 100%;
-    max-width: 16rem; // ~256px – portrait width
     aspect-ratio: 3 / 4;
-    background-color: var(--color-bg-offset);
-    border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
     overflow: hidden;
-
-    @include mq(md) {
-        max-width: 18rem; // ~288px
-    }
+    border: 1px solid var(--glass-stroke, var(--color-border));
+    border-radius: 1.15rem;
+    background: var(--surface-raised, var(--color-bg-offset));
+    box-shadow: inset 0 1px 0 var(--glass-specular, rgba(255, 255, 255, 0.4)),
+        0 16px 36px var(--glass-shadow-color, rgba(0, 0, 0, 0.12));
 }
 
 .resume-section__pdf {
+    display: block;
     width: 100%;
     height: 100%;
-    border: none;
-    display: block;
+    border: 0;
 }
 
 .resume-section__btn {

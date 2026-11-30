@@ -61,9 +61,9 @@ const Contact = () => {
           <h2 className="page__title">Contact me</h2>
         </header>
         <div className="contact-form-card">
-          <h2 className="contact-form-card__title">
+          <h3 className="contact-form-card__title">
             Let's Convert Your Idea into Reality
-          </h2>
+          </h3>
 
           <form
             className="contact-form"
@@ -134,8 +134,8 @@ const Contact = () => {
                 </span>
                 <textarea
                   name="message"
-                  placeholder="Tell us about your project or idea"
-                  aria-label="Tell us about your project or idea"
+                  placeholder="Tell me about your project or idea"
+                  aria-label="Tell me about your project or idea"
                   className="contact-form__input contact-form__textarea"
                   rows={4}
                   required
@@ -147,7 +147,7 @@ const Contact = () => {
 
             {status === "success" && (
               <p className="contact-form__feedback contact-form__feedback--success">
-                Thanks! I'll get back to you soon.
+                Thanks! I'll get back to you shortly.
               </p>
             )}
             {status === "error" && (

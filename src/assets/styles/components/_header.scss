@@ -1,85 +1,128 @@
 .header {
     position: fixed;
-    top: env(titlebar-area-height, 0);
+    z-index: map-get($z-layers, 'nav');
+    top: calc(0.7rem + env(safe-area-inset-top, 0px));
     left: 0;
     right: 0;
-    width: 100%;
-    z-index: map-get($z-layers, 'nav');
-    padding: 1rem 0;
-    background-color: var(--color-bg);
-    /* Avoid backdrop-filter so mobile nav overlay can use position:fixed relative to viewport */
-    box-shadow: 0 1px 0 var(--color-border);
+    width: calc(100% - 1.25rem);
+    margin-inline: auto;
+    padding: 0.35rem 0.4rem 0.35rem 0.7rem;
+    border-radius: $radius-pill;
+    background: transparent;
+    --glass-blur: 28px;
+    // Glass sits on a pseudo layer so the mobile menu can spill
+    // out of the pill without being clipped or blurred twice.
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        pointer-events: none;
+        transition: background-color $duration-medium ease,
+            box-shadow $duration-medium ease;
+        @include liquid-glass(22px);
+    }
+
+    @include mq(lg) {
+        width: max-content;
+        max-width: calc(100% - 2rem);
+    }
+
+    &--scrolled {
+        --glass-fill: var(--glass-fill-strong);
+    }
 
     &__inner {
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        gap: 0.35rem 0.65rem;
+        width: 100%;
     }
 
     &__brand {
         display: flex;
         align-items: center;
+        gap: 0.6rem;
+        flex: 1 1 auto;
+        min-width: 0;
         color: var(--color-text);
-        font-weight: 700;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        text-decoration: none;
+
+        @include mq(lg) {
+            flex: 0 1 auto;
+        }
+
+        &:hover,
+        &:focus-visible {
+            color: var(--color-text);
+        }
     }
 
     &__name {
         display: flex;
-        flex-wrap: wrap;
         align-items: center;
+        min-width: 0;
+        font-size: 0.95rem;
+        line-height: 1.1;
+
+        > span:first-child {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
     }
+
     &__avatar {
         display: block;
-        width: 3rem;
-        height: 3rem;
+        flex-shrink: 0;
+        width: 2.25rem;
+        height: 2.25rem;
         border-radius: 50%;
-        margin-right: 0.5rem;
+        object-fit: cover;
+        box-shadow: 0 0 0 1px var(--glass-stroke, var(--color-border));
     }
 
     &__verification {
+        display: inline-flex;
+        flex-shrink: 0;
         color: #1da1f2;
-        padding-left: 0.25em;
-    }
-    &__official {
-        flex-basis: 100%;
-        display: flex;
-        align-items: center;
-        color: var(--color-text-offset);
-        font-weight: 400;
-        font-size: 0.875rem;
-        line-height: 1;
+        padding-left: 0.2rem;
 
         .icon {
-            font-size: 1.125rem;
-            margin-right: 0.25em;
+            width: 1.05rem;
+            height: 1.05rem;
         }
     }
 
     &__nav {
         display: flex;
         align-items: center;
+        flex-shrink: 0;
+        gap: 0.1rem;
     }
 
-    // Theme Button
     &__themebtn {
         display: none;
-        order: -1;
-        margin-right: 1rem;
 
         @supports (color: var(--fake-var)) {
-            display: flex;
-        }
-        @include mq(md) {
-            margin-right: 2rem;
-        }
-        @include mq(lg) {
-            order: initial;
-            margin-left: 1rem;
-            margin-right: 0;
+            display: inline-flex;
         }
     }
 
-    @include mq(md) {
-        padding: 3.125rem 0;
+    .iconbtn {
+        width: 2.75rem;
+        height: 2.75rem;
+        border-radius: $radius-pill;
+        color: var(--color-text);
+        background: transparent;
+
+        &:hover,
+        &:focus-visible {
+            filter: none;
+            background: color-mix(in srgb, var(--color-text) 8%, transparent);
+        }
     }
 }
