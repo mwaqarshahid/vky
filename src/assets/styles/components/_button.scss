@@ -2,18 +2,27 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    text-align: center;
-    white-space: nowrap;
-    vertical-align: middle;
-    user-select: none;
-    transition: all 0.2s ease-in-out;
-    font-size: 0.875rem;
-    padding: 0.75rem 1.5rem;
-    border: 2px solid rgba(0, 0, 0, 0.2);
-    border-radius: $border-radius;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    padding: 0.7rem 1.25rem;
+    border: 1px solid transparent;
+    border-radius: $radius-pill;
+    background: transparent;
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: 0.95rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.025em;
+    letter-spacing: -0.011em;
+    line-height: 1;
+    text-align: center;
+    text-decoration: none;
+    text-transform: none;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: transform $duration-fast $ease-emphasized,
+        background-color $duration-fast ease, border-color $duration-fast ease,
+        box-shadow $duration-fast ease, filter $duration-fast ease;
 
     &:disabled {
         cursor: not-allowed;
@@ -23,26 +32,38 @@
 }
 
 .btn--primary {
-    background-color: var(--color-primary);
-    border-color: transparent;
-    color: #fff;
-    transform: translateY(0);
-    box-shadow: 0 4px 6px rgba(50, 50, 93, 0.11), 0 1px 3px rgba(0, 0, 0, 0.08);
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
-    transition: all 0.15s ease;
+    background-color: var(--color-cta, var(--color-primary));
+    color: var(--color-on-cta, var(--color-on-primary, #fff));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        0 8px 18px color-mix(in srgb, var(--color-cta, var(--color-primary)) 28%, transparent);
 
-    @include hover-focus {
-        color: #fff;
+    &:hover,
+    &:focus-visible {
+        color: var(--color-on-cta, var(--color-on-primary, #fff));
+        background-color: var(--color-cta, var(--color-primary));
+        filter: brightness(1.06);
         transform: translateY(-1px);
-        box-shadow: 0 7px 14px rgba(50, 50, 50, 0.1),
-            0 3px 6px rgba(0, 0, 0, 0.08);
-        background-color: var(--color-primary-offset);
     }
 
     &:active {
-        background-color: var(--color-primary-offset);
-        transform: translateY(1px);
-        box-shadow: 0 3px 12px -2px inset rgba(50, 50, 50, 0.25);
+        filter: brightness(0.97);
+        transform: translateY(0);
+    }
+}
+
+.btn--glass {
+    color: var(--color-text);
+    @include liquid-glass(14px);
+
+    &:hover,
+    &:focus-visible {
+        --glass-fill: var(--glass-fill-strong);
+        color: var(--color-text);
+        transform: translateY(-1px);
+    }
+
+    &:active {
+        transform: translateY(0);
     }
 }
 
@@ -78,17 +99,19 @@
 
 .iconbtn {
     @include button-reset;
+    display: inline-flex;
     justify-content: center;
     align-items: center;
-    text-align: center;
-    width: 3rem;
-    height: 3rem;
+    width: 2.75rem;
+    height: 2.75rem;
     border-radius: 50%;
     color: var(--color-text);
     background-color: var(--color-bg-offset);
+    cursor: pointer;
+    transition: background-color $duration-fast ease, color $duration-fast ease;
 
     .icon {
-        margin: auto; // iOS Safari compat
+        margin: auto;
     }
 
     @include hover-focus {

@@ -62,8 +62,15 @@ $animation-curve-default: $animation-curve-fast-out-slow-in;
 // common shared styles
 
 $border-radius: 0.25rem;
+$radius-pill: 999px;
+$radius-card: 1.35rem;
+$radius-control: 0.9rem;
 $spacing-x: 2rem;
 $spacing-y: 2rem;
+
+$ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
+$duration-fast: 180ms;
+$duration-medium: 280ms;
 
 $box-shadow: 0 2px 16px rgba(0, 0, 0, 0.15);
 $box-shadow-elevated: 0 6px 12px 0 rgba(0, 0, 0, 0.1);

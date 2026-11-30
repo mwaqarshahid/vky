@@ -10,6 +10,7 @@ import jonnyOnIt from "../assets/images/jonny-on-it-2.jpg";
 export const projectsList = [
   {
     name: "Plarem",
+    featured: true,
     link: "https://play.google.com/store/apps/details?id=com.plarem",
     image: plarem,
     backgroundColor: "#A2A4A7",
@@ -18,6 +19,7 @@ export const projectsList = [
   },
   {
     name: "Desi Marla Calculator",
+    featured: true,
     link: "https://desimarlacalculator.pk/",
     image: desiMarla,
     backgroundColor: "#1E293B",
@@ -66,6 +68,7 @@ export const projectsList = [
     link: "https://www.hypepotamus.com/jonny-on-it/",
     image: jonnyOnIt,
     backgroundColor: "#0000FF",
+    imagePosition: "center bottom",
     description:
       "A mobile app that connects homeowners and realtors with local service providers.",
   },

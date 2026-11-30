@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import themes from "../data/themes.json";
 
 const ThemePicker = ({
@@ -7,11 +7,40 @@ const ThemePicker = ({
   themeColor,
   setThemeColor,
 }) => {
+  const panelRef = useRef(null);
+
+  useEffect(() => {
+    if (panelRef.current) panelRef.current.inert = !openTheme;
+  }, [openTheme]);
+
+  useEffect(() => {
+    if (!openTheme) return undefined;
+
+    const onPointerDown = (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest(".themepicker, .header__themebtn")) return;
+      setOpenTheme(false);
+    };
+
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setOpenTheme(false);
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [openTheme, setOpenTheme]);
+
   return (
     <div
-      className={`themepicker ${
-        openTheme ? "is-open" : ""
-      } data-nosnippet ${!openTheme ? "hidden" : ""}`}
+      ref={panelRef}
+      className={`themepicker${openTheme ? " is-open" : ""}`}
+      data-nosnippet=""
+      aria-hidden={!openTheme}
     >
       <h3 className="themepicker__title">Select Theme</h3>
       <ul className="themepicker__list" id="theme-menu">

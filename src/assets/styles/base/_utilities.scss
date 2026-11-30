@@ -11,15 +11,16 @@
     @include sr-only-focusable();
 
     &:focus {
-        position: absolute;
+        position: fixed;
+        z-index: 200;
         left: 50%;
-        top: 0;
+        top: calc(0.7rem + env(safe-area-inset-top, 0px));
         font-size: 1rem;
         transform: translateX(-50%);
         background-color: var(--color-text);
         color: var(--color-bg);
-        border-radius: 0 0 0.5rem 0.5rem;
-        padding: 1rem 1.5rem;
+        border-radius: $radius-pill;
+        padding: 0.8rem 1.25rem;
     }
 }
 

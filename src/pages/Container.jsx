@@ -9,16 +9,16 @@ const Container = () => {
   return (
     <main className="main container" id="main" tabIndex="-1">
       <Home />
-      <div id="about">
+      <div className="section" id="about">
         <About />
       </div>
-      <div className="u-mb2" id="projects">
+      <div className="section" id="projects">
         <Projects />
       </div>
-      <div className="u-mb2" id="contact">
+      <div className="section" id="contact">
         <Contact />
       </div>
-      <div className="u-mb2" id="resume">
+      <div className="section" id="resume">
         <Resume />
       </div>
     </main>

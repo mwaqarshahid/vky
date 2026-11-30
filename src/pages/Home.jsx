@@ -1,38 +1,36 @@
 import React from "react";
 import { LINKS } from "../shared/contants";
+import { scrollToSection } from "../shared/scroll";
 
 const Home = () => {
+  const jumpTo = (event, sectionName) => {
+    event.preventDefault();
+    scrollToSection(sectionName);
+  };
+
   return (
     <div className="hero fade-in">
       <div className="hero__inner">
-        <h1 className="hero__title">I make websites.</h1>
-        <p className="hero__pretitle">
+        <p className="hero__wave">
           <a
             href="#about"
-            onClick={(event) => {
-              event.preventDefault();
-              const section = document.getElementById("about");
-              if (!section) return;
-              const header = document.querySelector(".header");
-              const headerHeight = header ? header.offsetHeight : 80;
-              const top =
-                section.getBoundingClientRect().top +
-                window.scrollY -
-                headerHeight;
-              window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
-            }}
+            aria-label="Hello, my name is Waqar"
+            onClick={(event) => jumpTo(event, "about")}
           >
-            Hello, my name is Waqar
+            <span className="hero__wave-hand" aria-hidden="true">
+              👋
+            </span>
           </a>
         </p>
+        <h1 className="hero__title">I make websites.</h1>
         <div className="hero__content">
           <p>
-            I am a front-end developer at{" "}
+            I am a software engineer at{" "}
             <a href={LINKS.NINJA} className="hero__link">
               Ninja
             </a>
-            , and a
-            React trainer at{" "}
+            <br />
+            and a React trainer at{" "}
             <a
               href={LINKS.PSEUDOSQUARE}
               className="hero__link hero__link--mastodon"
@@ -41,6 +39,22 @@ const Home = () => {
             </a>
             .
           </p>
+        </div>
+        <div className="hero__actions">
+          <a
+            className="btn btn--primary"
+            href="#projects"
+            onClick={(event) => jumpTo(event, "projects")}
+          >
+            View projects
+          </a>
+          <a
+            className="btn btn--glass"
+            href="#contact"
+            onClick={(event) => jumpTo(event, "contact")}
+          >
+            Get in touch
+          </a>
         </div>
       </div>
     </div>

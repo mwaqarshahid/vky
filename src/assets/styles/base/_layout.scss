@@ -1,12 +1,20 @@
 // Main Site Layout
 
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(5.6rem + env(safe-area-inset-top, 0px));
+}
+
 body {
     overflow-x: clip; /* clip avoids breaking position: sticky on descendants */
-    transition: color 0.15s, background-color 0.15s;
+    transition: color 0.2s ease, background-color 0.2s ease;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 
     @include mq-down(lg) {
         &.no-scroll {
             height: 100vh;
+            height: 100svh;
             overflow: hidden;
         }
     }
@@ -16,37 +24,34 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    min-height: 100svh;
     position: relative;
-    transition: transform 0.3s $animation-curve-default;
-    /* Reserve space for fixed header: titlebar + (padding + avatar + padding) */
-    padding-top: calc(env(titlebar-area-height, 0) + 5rem);
-
-    @include mq(md) {
-        padding-top: calc(env(titlebar-area-height, 0) + 9.25rem);
-    }
+    padding-top: calc(5.35rem + env(safe-area-inset-top, 0px));
 
     .header,
     .footer {
         flex: none;
     }
 
+    .main,
+    .footer {
+        position: relative;
+        z-index: 1;
+    }
+
     .main {
         display: flex;
         flex-direction: column;
         flex: 1 0 auto;
-        transition: padding-top 0.4s $animation-curve-default;
-
-        &::after {
-            content: '';
-            display: block;
-            height: 0px;
-            visibility: hidden;
-        }
     }
+}
 
-    /* Reserve space for open theme picker so hero text isn't covered */
-    &.layout--theme-open .main {
-        padding-top: 11rem;
+.section {
+    scroll-margin-top: calc(5.6rem + env(safe-area-inset-top, 0px));
+    padding-top: 2.5rem;
+
+    @include mq(lg) {
+        padding-top: 4rem;
     }
 }
 

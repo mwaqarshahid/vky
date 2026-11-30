@@ -12,16 +12,17 @@ const About = () => {
   return (
     <div className="page page--about">
       <header className="page__header">
-        <h1 className="page__title">Hey there.</h1>
+        <h2 className="page__title">Hey there.</h2>
       </header>
       <div className="page__content page__content--fullwidth">
         <div className="about">
           <div className="about__header">
             <div className="about__photo">
               <img
-                className="responsive-image"
                 src={avatar}
                 alt="Muhammad Waqar Shahid"
+                width="800"
+                height="450"
               />
             </div>
             <div className="about__intro lead">
@@ -40,7 +41,7 @@ const About = () => {
             </div>
           </div>
           <div className="about__content markdown">
-            <h2>Work</h2>
+            <h3>Work</h3>
             <p>
               I work at{" "}
               <a href={LINKS.NINJA} target="_blank" rel="noopener noreferrer">
@@ -51,7 +52,7 @@ const About = () => {
               30 minutes.
             </p>
 
-            <h2>Writing</h2>
+            <h3>Writing</h3>
             <p>
               I like writing about benefits of remote work and eager to help
               people over{" "}
@@ -61,7 +62,7 @@ const About = () => {
               .
             </p>
 
-            <h2>Offline</h2>
+            <h3>Offline</h3>
             <p>
               When I am not writing code, I play{" "}
               <a href={LINKS.DOTA} target="_blank" rel="noopener noreferrer">
@@ -82,7 +83,7 @@ const About = () => {
               songs by heart.
             </p>
 
-            <h2>Online</h2>
+            <h3>Online</h3>
             <ul className="about__social">
               {socialsList.map((social) => (
                 <li key={social.name}>
