@@ -23,6 +23,8 @@ const About = () => {
                 alt="Muhammad Waqar Shahid"
                 width="800"
                 height="450"
+                loading="lazy"
+                decoding="async"
               />
             </div>
             <div className="about__intro lead">
