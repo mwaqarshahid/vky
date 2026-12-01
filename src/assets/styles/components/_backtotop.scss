@@ -1,5 +1,7 @@
 .back-to-top {
     @include button-reset;
+    --glass-fill: color-mix(in srgb, var(--color-bg) 36%, transparent);
+    --glass-blur: 32px;
     @include liquid-glass(16px);
     position: fixed;
     right: calc(1.15rem + env(safe-area-inset-right, 0px));

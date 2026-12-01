@@ -13,6 +13,8 @@
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
+    --glass-fill: color-mix(in srgb, var(--color-bg) 42%, transparent);
+    --glass-blur: 40px;
     transition: opacity $duration-medium ease, visibility $duration-medium ease;
     @include liquid-glass(18px);
 

@@ -9,7 +9,8 @@
     padding: 0.35rem 0.4rem 0.35rem 0.7rem;
     border-radius: $radius-pill;
     background: transparent;
-    --glass-blur: 28px;
+    --glass-fill: color-mix(in srgb, var(--color-bg) 38%, transparent);
+    --glass-blur: 40px;
     // Glass sits on a pseudo layer so the mobile menu can spill
     // out of the pill without being clipped or blurred twice.
     &::before {
@@ -30,7 +31,7 @@
     }
 
     &--scrolled {
-        --glass-fill: var(--glass-fill-strong);
+        --glass-fill: color-mix(in srgb, var(--color-bg) 50%, transparent);
     }
 
     &__inner {

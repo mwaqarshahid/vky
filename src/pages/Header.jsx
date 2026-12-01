@@ -25,11 +25,15 @@ const Header = ({ openTheme, setOpenTheme }) => {
 
     const resolveActiveSection = () => {
       const activationLine = getStickyOffset();
+      const scrollHeight = (
+        document.scrollingElement || document.documentElement
+      ).scrollHeight;
+      const maxScroll = scrollHeight - window.innerHeight;
 
-      if (
-        window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 2
-      ) {
+      // The mobile menu fixes the body, which collapses the document to
+      // the viewport. That used to look like the bottom of the page and
+      // forced Resume. Only the real end of a tall page should do that.
+      if (maxScroll > 24 && window.scrollY >= maxScroll - 2) {
         return sectionItems[sectionItems.length - 1]?.path ?? "home";
       }
 
@@ -48,6 +52,10 @@ const Header = ({ openTheme, setOpenTheme }) => {
     };
 
     const applyActiveSection = () => {
+      // While the menu lock is on, scrollY is 0 and the section positions
+      // belong to the frozen page. Keep the highlight from before it opened.
+      if (document.body.classList.contains("no-scroll")) return;
+
       const nextScrolled = window.scrollY > 8;
       setScrolled((current) =>
         current === nextScrolled ? current : nextScrolled
