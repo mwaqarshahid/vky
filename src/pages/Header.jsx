@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import avatar from "../assets/images/waqar-avatar.jpg";
 import navItems from "../data/navItems.json";
 import { LINKS, PERSONAL } from "../shared/contants";
@@ -17,6 +17,8 @@ const Header = ({ openTheme, setOpenTheme }) => {
   const [scrolled, setScrolled] = useState(false);
   const isSmoothScrollingRef = useRef(false);
   const smoothScrollTimerRef = useRef(null);
+  const lockedScrollYRef = useRef(0);
+  const restoreScrollRef = useRef(true);
 
   useEffect(() => {
     const sectionItems = navItems.filter((item) => item.path !== "home");
@@ -103,9 +105,34 @@ const Header = ({ openTheme, setOpenTheme }) => {
     };
   }, []);
 
+  const scrollToInstant = useCallback((top) => {
+    const root = document.documentElement;
+    const previous = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    window.scrollTo(0, top);
+    root.style.scrollBehavior = previous;
+  }, []);
+
+  const unlockPageScroll = useCallback(() => {
+    const body = document.body;
+    if (!body.classList.contains("no-scroll")) return;
+    const saved = lockedScrollYRef.current;
+    body.classList.remove("no-scroll");
+    body.style.removeProperty("--nav-scroll-top");
+    if (restoreScrollRef.current) scrollToInstant(saved);
+  }, [scrollToInstant]);
+
   useEffect(() => {
-    document.body.classList.toggle("no-scroll", toggleNavBtn);
     if (!toggleNavBtn) return undefined;
+
+    restoreScrollRef.current = true;
+    lockedScrollYRef.current = window.scrollY;
+    const body = document.body;
+    body.style.setProperty(
+      "--nav-scroll-top",
+      `-${lockedScrollYRef.current}px`
+    );
+    body.classList.add("no-scroll");
 
     const onKeyDown = (event) => {
       if (event.key === "Escape") setToggleNavBtn(false);
@@ -114,11 +141,22 @@ const Header = ({ openTheme, setOpenTheme }) => {
     window.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
-      document.body.classList.remove("no-scroll");
+      unlockPageScroll();
     };
-  }, [toggleNavBtn]);
+  }, [toggleNavBtn, unlockPageScroll]);
 
   const jumpTo = (sectionName) => {
+    const body = document.body;
+    const wasLocked = body.classList.contains("no-scroll");
+    // Closing the menu puts the page back before the section scroll.
+    // The effect cleanup would otherwise restore the old position and
+    // cancel the navigation, and a scroll while the lock is on is ignored.
+    restoreScrollRef.current = false;
+    if (wasLocked) {
+      body.classList.remove("no-scroll");
+      body.style.removeProperty("--nav-scroll-top");
+      scrollToInstant(lockedScrollYRef.current);
+    }
     setToggleNavBtn(false);
     scrollToSection(sectionName);
   };

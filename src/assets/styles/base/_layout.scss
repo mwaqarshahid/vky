@@ -13,8 +13,11 @@ body {
 
     @include mq-down(lg) {
         &.no-scroll {
-            height: 100vh;
-            height: 100svh;
+            position: fixed;
+            top: var(--nav-scroll-top, 0px);
+            left: 0;
+            right: 0;
+            width: 100%;
             overflow: hidden;
         }
     }
