@@ -44,7 +44,9 @@ const ProjectCard = ({ project, featured = false }) => {
               alt={`${project.name} logo`}
               width="500"
               height="500"
-              className="project__image"
+              className={`project__image${
+                project.imageFit === "contain" ? " project__image--contain" : ""
+              }`}
               loading="lazy"
               decoding="async"
             />
