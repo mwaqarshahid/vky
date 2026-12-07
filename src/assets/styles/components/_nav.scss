@@ -10,6 +10,7 @@
     // Nav Item LI
     &__item {
         position: relative;
+        color: var(--color-text);
 
         // Underline
         &::after {
@@ -55,11 +56,26 @@
         line-height: 1;
         white-space: nowrap;
         text-transform: lowercase;
-        color: var(--color-text);
+        color: inherit;
         transition: color 0.35s ease;
 
-        @include hover-focus {
-            color: var(--color-text);
+        &:link,
+        &:visited,
+        &:hover,
+        &:focus,
+        &:active {
+            color: inherit;
+        }
+
+        // A click leaves the link focused, which drew a box around the
+        // current item. The underline is the selected state. The outline
+        // stays for keyboard focus only.
+        &:focus {
+            outline: none;
+        }
+
+        &:focus-visible {
+            outline: 5px solid var(--color-secondary);
         }
     }
 

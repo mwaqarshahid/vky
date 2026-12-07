@@ -8,8 +8,10 @@ const Header = ({ openTheme, setOpenTheme }) => {
   const [navItem, setNavItem] = useState("home");
   // To control toggle nav button which appears for tablets and mobile devices
   const [toggleNavBtn, setToggleNavBtn] = useState(false);
-  const isSmoothScrollingRef = useRef(false);
-  const smoothScrollTimerRef = useRef(null);
+  const pinnedSectionRef = useRef(null);
+  const pinStartedAtRef = useRef(0);
+  const pinReleaseTimerRef = useRef(null);
+  const syncAfterPinRef = useRef(() => {});
 
   useEffect(() => {
     const sectionItems = navItems.filter((item) => item.path !== "home");
@@ -41,14 +43,50 @@ const Header = ({ openTheme, setOpenTheme }) => {
       return active;
     };
 
+    const clearPinReleaseTimer = () => {
+      if (pinReleaseTimerRef.current === null) return;
+      window.clearTimeout(pinReleaseTimerRef.current);
+      pinReleaseTimerRef.current = null;
+    };
+
     const applyActiveSection = () => {
-      if (isSmoothScrollingRef.current) return;
+      const pinned = pinnedSectionRef.current;
+      if (pinned) {
+        if (resolveActiveSection() !== pinned) return;
+        pinnedSectionRef.current = null;
+        clearPinReleaseTimer();
+      }
       const active = resolveActiveSection();
       setNavItem((current) => (current === active ? current : active));
     };
 
+    const armPinRelease = () => {
+      clearPinReleaseTimer();
+      pinReleaseTimerRef.current = window.setTimeout(() => {
+        pinReleaseTimerRef.current = null;
+        if (!pinnedSectionRef.current) return;
+        pinnedSectionRef.current = null;
+        applyActiveSection();
+      }, 400);
+    };
+    syncAfterPinRef.current = armPinRelease;
+
+    const releasePinForUserScroll = (event) => {
+      if (!pinnedSectionRef.current) return;
+      if (
+        event?.type === "touchmove" &&
+        performance.now() - pinStartedAtRef.current < 400
+      ) {
+        return;
+      }
+      pinnedSectionRef.current = null;
+      clearPinReleaseTimer();
+      applyActiveSection();
+    };
+
     let frameId = null;
     const scheduleActiveUpdate = () => {
+      if (pinnedSectionRef.current) armPinRelease();
       if (frameId !== null) return;
       frameId = window.requestAnimationFrame(() => {
         frameId = null;
@@ -56,40 +94,29 @@ const Header = ({ openTheme, setOpenTheme }) => {
       });
     };
 
-    const endSmoothScroll = () => {
-      isSmoothScrollingRef.current = false;
-      applyActiveSection();
-    };
-
-    const onScrollDuringSmoothScroll = () => {
-      if (!isSmoothScrollingRef.current) return;
-      window.clearTimeout(smoothScrollTimerRef.current);
-      smoothScrollTimerRef.current = window.setTimeout(endSmoothScroll, 120);
-    };
-
     applyActiveSection();
     window.addEventListener("scroll", scheduleActiveUpdate, { passive: true });
-    window.addEventListener("scroll", onScrollDuringSmoothScroll, {
+    window.addEventListener("scrollend", applyActiveSection);
+    window.addEventListener("wheel", releasePinForUserScroll, { passive: true });
+    window.addEventListener("touchmove", releasePinForUserScroll, {
       passive: true,
     });
     window.addEventListener("resize", applyActiveSection);
-    window.addEventListener("scrollend", endSmoothScroll);
 
     return () => {
       if (frameId !== null) window.cancelAnimationFrame(frameId);
-      window.clearTimeout(smoothScrollTimerRef.current);
+      clearPinReleaseTimer();
+      syncAfterPinRef.current = () => {};
       window.removeEventListener("scroll", scheduleActiveUpdate);
-      window.removeEventListener("scroll", onScrollDuringSmoothScroll);
+      window.removeEventListener("scrollend", applyActiveSection);
+      window.removeEventListener("wheel", releasePinForUserScroll);
+      window.removeEventListener("touchmove", releasePinForUserScroll);
       window.removeEventListener("resize", applyActiveSection);
-      window.removeEventListener("scrollend", endSmoothScroll);
     };
   }, []);
 
   // To scroll to specific section (account for fixed header so content isn't cut off)
   const scrollToSection = (sectionName) => {
-    isSmoothScrollingRef.current = true;
-    window.clearTimeout(smoothScrollTimerRef.current);
-
     if (sectionName === "home") {
       // Slight negative offset so the top is fully visible. Matches hero__title margin-top: 0.33em
       // (0.33em in px from the hero title’s computed font-size); fallback if hero not in DOM.
@@ -188,7 +215,10 @@ const Header = ({ openTheme, setOpenTheme }) => {
                           }
                           onClick={(event) => {
                             event.preventDefault();
+                            pinnedSectionRef.current = item.path;
+                            pinStartedAtRef.current = performance.now();
                             setNavItem(item.path);
+                            syncAfterPinRef.current();
                             setToggleNavBtn(false);
                             scrollToSection(item.path);
                           }}

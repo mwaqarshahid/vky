@@ -12,6 +12,7 @@ export const projectsList = [
     name: "Plarem",
     link: "https://play.google.com/store/apps/details?id=com.plarem",
     image: plarem,
+    imageFit: "contain",
     backgroundColor: "#A2A4A7",
     description:
       "A location-based reminder app that notifies you when you arrive at a place. Live on Google Play.",

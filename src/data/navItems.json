@@ -2,6 +2,7 @@
   {"id":"01","name":"Home","path":"home"},
   {"id":"02","name":"About","path":"about"},
   {"id":"03","name":"Projects","path":"projects"},
-  {"id":"04","name":"Contact","path":"contact"},
-  {"id":"05","name":"Resume","path":"resume"}
+  {"id":"04","name":"Blog","path":"blog"},
+  {"id":"05","name":"Contact","path":"contact"},
+  {"id":"06","name":"Resume","path":"resume"}
 ]

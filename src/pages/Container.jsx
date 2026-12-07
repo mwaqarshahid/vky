@@ -2,6 +2,7 @@ import React from "react";
 import Home from "./Home";
 import About from "./About";
 import Projects from "./Projects";
+import Blog from "./Blog";
 import Resume from "./Resume";
 import Contact from "./Contact";
 
@@ -14,6 +15,9 @@ const Container = () => {
       </div>
       <div className="u-mb2" id="projects">
         <Projects />
+      </div>
+      <div className="u-mb2" id="blog">
+        <Blog />
       </div>
       <div className="u-mb2" id="contact">
         <Contact />

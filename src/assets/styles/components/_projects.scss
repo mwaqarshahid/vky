@@ -62,6 +62,12 @@
         height: 100%;
         object-fit: cover;
         object-position: center;
+
+        &--contain {
+            object-fit: contain;
+            object-position: center;
+            padding: 1.5rem;
+        }
     }
 
     &__inner {
@@ -131,6 +137,10 @@
 
         &__image {
             object-position: center top;
+
+            &--contain {
+                object-position: center;
+            }
         }
     }
 }
