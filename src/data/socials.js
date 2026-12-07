@@ -8,6 +8,10 @@ export const socialsList = [
     link: "https://www.linkedin.com/in/waqarshahid/",
   },
   {
+    name: "Medium",
+    link: "https://medium.com/@waqarshahid",
+  },
+  {
     name: "Facebook",
     link: "https://www.facebook.com/M.Waqar.Shahid/",
   },

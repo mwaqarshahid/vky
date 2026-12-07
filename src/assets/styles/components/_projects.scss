@@ -83,6 +83,11 @@
         object-fit: cover;
         object-position: var(--project-image-position, center);
         transition: transform 0.55s $ease-emphasized;
+
+        &--contain {
+            object-fit: contain;
+            padding: 1.35rem;
+        }
     }
 
     &__body {

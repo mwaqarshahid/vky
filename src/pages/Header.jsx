@@ -2,11 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import avatar from "../assets/images/waqar-avatar.jpg";
 import navItems from "../data/navItems.json";
 import { LINKS, PERSONAL } from "../shared/contants";
-import {
-  SCROLL_REQUEST_EVENT,
-  getStickyOffset,
-  scrollToSection,
-} from "../shared/scroll";
+import { getStickyOffset, scrollToSection } from "../shared/scroll";
 
 // Matches $breakpoints lg in src/assets/styles/utils/_variables.scss
 const DESKTOP_NAV_MIN = 940;
@@ -15,10 +11,14 @@ const Header = ({ openTheme, setOpenTheme }) => {
   const [navItem, setNavItem] = useState("home");
   const [toggleNavBtn, setToggleNavBtn] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const isSmoothScrollingRef = useRef(false);
-  const smoothScrollTimerRef = useRef(null);
   const lockedScrollYRef = useRef(0);
   const restoreScrollRef = useRef(true);
+  // While a nav click is scrolling, keep the highlight on the chosen
+  // section instead of lighting every section the animation passes.
+  const pinnedSectionRef = useRef(null);
+  const pinStartedAtRef = useRef(0);
+  const pinReleaseTimerRef = useRef(null);
+  const syncAfterPinRef = useRef(() => {});
 
   useEffect(() => {
     const sectionItems = navItems.filter((item) => item.path !== "home");
@@ -51,6 +51,12 @@ const Header = ({ openTheme, setOpenTheme }) => {
       return active;
     };
 
+    const clearPinReleaseTimer = () => {
+      if (pinReleaseTimerRef.current === null) return;
+      window.clearTimeout(pinReleaseTimerRef.current);
+      pinReleaseTimerRef.current = null;
+    };
+
     const applyActiveSection = () => {
       // While the menu lock is on, scrollY is 0 and the section positions
       // belong to the frozen page. Keep the highlight from before it opened.
@@ -60,13 +66,51 @@ const Header = ({ openTheme, setOpenTheme }) => {
       setScrolled((current) =>
         current === nextScrolled ? current : nextScrolled
       );
-      if (isSmoothScrollingRef.current) return;
+
+      const pinned = pinnedSectionRef.current;
+      if (pinned) {
+        // Drop the pin once the clicked section is actually on screen.
+        // Until then the click's highlight stays put.
+        if (resolveActiveSection() !== pinned) return;
+        pinnedSectionRef.current = null;
+        clearPinReleaseTimer();
+      }
+
       const active = resolveActiveSection();
       setNavItem((current) => (current === active ? current : active));
     };
 
+    // Scroll events keep resetting this. It only fires after the motion
+    // stops, so a missing scrollend cannot leave the old section lit.
+    const armPinRelease = () => {
+      clearPinReleaseTimer();
+      pinReleaseTimerRef.current = window.setTimeout(() => {
+        pinReleaseTimerRef.current = null;
+        if (!pinnedSectionRef.current) return;
+        pinnedSectionRef.current = null;
+        applyActiveSection();
+      }, 400);
+    };
+    syncAfterPinRef.current = armPinRelease;
+
+    const releasePinForUserScroll = (event) => {
+      if (!pinnedSectionRef.current) return;
+      // A tap can emit a small touchmove. Ignore that so the highlight
+      // stays on the item that was just chosen.
+      if (
+        event?.type === "touchmove" &&
+        performance.now() - pinStartedAtRef.current < 400
+      ) {
+        return;
+      }
+      pinnedSectionRef.current = null;
+      clearPinReleaseTimer();
+      applyActiveSection();
+    };
+
     let frameId = null;
     const scheduleActiveUpdate = () => {
+      if (pinnedSectionRef.current) armPinRelease();
       if (frameId !== null) return;
       frameId = window.requestAnimationFrame(() => {
         frameId = null;
@@ -74,42 +118,29 @@ const Header = ({ openTheme, setOpenTheme }) => {
       });
     };
 
-    const endSmoothScroll = () => {
-      isSmoothScrollingRef.current = false;
-      applyActiveSection();
-    };
-
-    const onScroll = () => {
-      scheduleActiveUpdate();
-      if (!isSmoothScrollingRef.current) return;
-      window.clearTimeout(smoothScrollTimerRef.current);
-      smoothScrollTimerRef.current = window.setTimeout(endSmoothScroll, 120);
-    };
-
     const onResize = () => {
       if (window.innerWidth >= DESKTOP_NAV_MIN) setToggleNavBtn(false);
       applyActiveSection();
     };
 
-    const onScrollRequest = (event) => {
-      isSmoothScrollingRef.current = true;
-      window.clearTimeout(smoothScrollTimerRef.current);
-      if (typeof event.detail === "string") setNavItem(event.detail);
-    };
-
     applyActiveSection();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", scheduleActiveUpdate, { passive: true });
+    window.addEventListener("scrollend", releasePinForUserScroll);
+    window.addEventListener("wheel", releasePinForUserScroll, { passive: true });
+    window.addEventListener("touchmove", releasePinForUserScroll, {
+      passive: true,
+    });
     window.addEventListener("resize", onResize);
-    window.addEventListener("scrollend", endSmoothScroll);
-    window.addEventListener(SCROLL_REQUEST_EVENT, onScrollRequest);
 
     return () => {
       if (frameId !== null) window.cancelAnimationFrame(frameId);
-      window.clearTimeout(smoothScrollTimerRef.current);
-      window.removeEventListener("scroll", onScroll);
+      clearPinReleaseTimer();
+      syncAfterPinRef.current = () => {};
+      window.removeEventListener("scroll", scheduleActiveUpdate);
+      window.removeEventListener("scrollend", releasePinForUserScroll);
+      window.removeEventListener("wheel", releasePinForUserScroll);
+      window.removeEventListener("touchmove", releasePinForUserScroll);
       window.removeEventListener("resize", onResize);
-      window.removeEventListener("scrollend", endSmoothScroll);
-      window.removeEventListener(SCROLL_REQUEST_EVENT, onScrollRequest);
     };
   }, []);
 
@@ -154,6 +185,11 @@ const Header = ({ openTheme, setOpenTheme }) => {
   }, [toggleNavBtn, unlockPageScroll]);
 
   const jumpTo = (sectionName) => {
+    pinnedSectionRef.current = sectionName;
+    pinStartedAtRef.current = performance.now();
+    setNavItem(sectionName);
+    syncAfterPinRef.current();
+
     const body = document.body;
     const wasLocked = body.classList.contains("no-scroll");
     // Closing the menu puts the page back before the section scroll.

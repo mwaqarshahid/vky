@@ -18,15 +18,48 @@
         flex-wrap: wrap;
         align-items: center;
         justify-content: center;
-        gap: 1.5rem 2.5rem;
+        gap: 1.25rem 2.25rem;
+        padding-inline-end: max(0px, calc(5rem - 5vw));
         text-align: center;
+
+        @include mq(md) {
+            justify-content: space-between;
+            gap: 1.25rem 0.65rem;
+            text-align: start;
+        }
+
+        @include mq(lg) {
+            justify-content: center;
+            gap: 1.25rem 2.25rem;
+            padding-inline-end: 0;
+            text-align: center;
+        }
     }
 
     &__brand {
         display: flex;
         flex-direction: column;
         align-items: center;
+        flex-shrink: 0;
         gap: 0.2rem;
+
+        @include mq(md) {
+            align-items: flex-start;
+        }
+
+        @include mq(lg) {
+            align-items: center;
+        }
+    }
+
+    &__social {
+        @include mq(md) {
+            margin-left: auto;
+        }
+
+        @include mq(lg) {
+            margin-left: 0;
+        }
     }
 
     &__name {

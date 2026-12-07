@@ -61,6 +61,10 @@ const About = () => {
               <a href={LINKS.POSTS} target="_blank" rel="noopener noreferrer">
                 LinkedIn
               </a>
+              . Longer notes are on{" "}
+              <a href={LINKS.MEDIUM} target="_blank" rel="noopener noreferrer">
+                Medium
+              </a>
               .
             </p>
 

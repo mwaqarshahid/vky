@@ -39,6 +39,10 @@
         align-items: center;
         gap: 0.35rem 0.65rem;
         width: 100%;
+
+        @include mq(lg) {
+            gap: 0.35rem 2.25rem;
+        }
     }
 
     &__brand {
